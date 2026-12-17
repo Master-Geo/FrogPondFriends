@@ -1,0 +1,42 @@
+
+name: Build Frog Pond Friends APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FrogPondFriends-Android-Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract game
+        run: |
+          mkdir project
+          unzip -q FrogPondFriends-Android-Project.zip -d project
+
+      - name: Build Android APK
+        run: gradle -p project assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frog-Pond-Friends-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
